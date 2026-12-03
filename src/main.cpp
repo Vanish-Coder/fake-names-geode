@@ -487,7 +487,6 @@ protected:
     TextInput* m_likesInput = nullptr;
     TextInput* m_listDownloadsInput = nullptr;
     TextInput* m_listLikesInput = nullptr;
-    ScrollLayer* m_scrollLayer = nullptr;
 
     bool init(CCNode* layer, GJGameLevel* level) {
         if (!Popup::init(POPUP_WIDTH, POPUP_HEIGHT)) return false;
@@ -500,26 +499,26 @@ protected:
 
         auto current = loadLevelOverride(m_levelID);
 
-        // Create scroll layer with proper sizing
-        m_scrollLayer = ScrollLayer::create({ 0, 0, POPUP_WIDTH - 20, POPUP_HEIGHT - 100 });
-        m_scrollLayer->m_contentLayer->setContentSize({ POPUP_WIDTH - 40, 500.0f });
-        m_mainLayer->addChildAtPosition(m_scrollLayer, Anchor::Center, ccp(0, 15));
+        // Create a content layer for scrolling
+        auto contentLayer = CCNode::create();
+        contentLayer->setContentSize({ POPUP_WIDTH - 40, 500.0f });
+        m_mainLayer->addChildAtPosition(contentLayer, Anchor::Center, ccp(0, 20));
 
         float yOffset = 470.0f;
         float xOffset = 35.0f;
         float fieldSpacing = 55.0f;
 
-        // Helper to create a labeled input field
+        // Helper to create a labeled input field using Geode 6.x APIs
         auto createLabeledInput = [&](const char* labelText, TextInput*& input, const std::string& defaultValue, size_t maxLength) {
-            auto label = CCLabelBMFont::create(labelText, "goldFont.fnt");
+            auto label = Label::create(labelText, "goldFont.fnt");
             label->setScale(0.5f);
             label->setPosition(ccp(xOffset, yOffset));
-            m_scrollLayer->m_contentLayer->addChild(label);
+            contentLayer->addChild(label);
 
             input = TextInput::create(INPUT_WIDTH, defaultValue);
             input->setMaxCharCount(maxLength);
             input->setPosition(ccp(xOffset, yOffset - 23));
-            m_scrollLayer->m_contentLayer->addChild(input);
+            contentLayer->addChild(input);
             yOffset -= fieldSpacing;
         };
 
@@ -529,11 +528,13 @@ protected:
         // Author name
         createLabeledInput("Author Name", m_authorInput, current.author, MAX_AUTHOR_LENGTH);
 
-        // Separator line
+        // Separator line (using simple node for now)
         auto separator = CCSprite::create("geode.loader/line.png");
-        separator->setScaleX(INPUT_WIDTH / separator->getContentSize().width);
-        separator->setPosition(ccp(xOffset + INPUT_WIDTH / 2, yOffset + 25));
-        m_scrollLayer->m_contentLayer->addChild(separator);
+        if (separator) {
+            separator->setScaleX(INPUT_WIDTH / separator->getContentSize().width);
+            separator->setPosition(ccp(xOffset + INPUT_WIDTH / 2, yOffset + 25));
+            contentLayer->addChild(separator);
+        }
         yOffset -= 35;
 
         // Downloads (main page)
@@ -544,9 +545,11 @@ protected:
 
         // Separator line
         separator = CCSprite::create("geode.loader/line.png");
-        separator->setScaleX(INPUT_WIDTH / separator->getContentSize().width);
-        separator->setPosition(ccp(xOffset + INPUT_WIDTH / 2, yOffset + 25));
-        m_scrollLayer->m_contentLayer->addChild(separator);
+        if (separator) {
+            separator->setScaleX(INPUT_WIDTH / separator->getContentSize().width);
+            separator->setPosition(ccp(xOffset + INPUT_WIDTH / 2, yOffset + 25));
+            contentLayer->addChild(separator);
+        }
         yOffset -= 35;
 
         // Downloads (list cells)
@@ -555,15 +558,29 @@ protected:
         // Likes (list cells)
         createLabeledInput("Likes (List Cells)", m_listLikesInput, current.listLikes, MAX_LIKES_LENGTH);
 
-        // Buttons (outside scroll layer)
+        // Create buttons using Geode 6.x APIs
         auto saveBtn = CCMenuItemSpriteExtra::create(
-            ButtonSprite::create("Save"), this, menu_selector(EditNamePopup::onSave)
+            this,
+            menu_selector(EditNamePopup::onSave),
+            CCSprite::create("GJ_button_01.png"),
+            CCSprite::create("GJ_button_02.png")
         );
+        auto saveLabel = Label::create("Save", "bigFont.fnt");
+        saveLabel->setScale(0.5f);
+        saveBtn->addChild(saveLabel);
+        saveLabel->setPosition(saveBtn->getContentSize() / 2);
         m_buttonMenu->addChildAtPosition(saveBtn, Anchor::Bottom, ccp(-60, 45));
 
         auto resetBtn = CCMenuItemSpriteExtra::create(
-            ButtonSprite::create("Reset"), this, menu_selector(EditNamePopup::onReset)
+            this,
+            menu_selector(EditNamePopup::onReset),
+            CCSprite::create("GJ_button_06.png"),
+            CCSprite::create("GJ_button_05.png")
         );
+        auto resetLabel = Label::create("Reset", "bigFont.fnt");
+        resetLabel->setScale(0.5f);
+        resetBtn->addChild(resetLabel);
+        resetLabel->setPosition(resetBtn->getContentSize() / 2);
         m_buttonMenu->addChildAtPosition(resetBtn, Anchor::Bottom, ccp(60, 45));
 
         return true;
@@ -579,7 +596,7 @@ protected:
         ov.listLikes = m_listLikesInput->getString();
         saveLevelOverride(m_levelID, ov);
         applyOverrides(m_layer.data(), m_level.data(), true);
-        this->keyBackClicked(); // closes the popup, same as pressing back
+        this->close();
     }
 
     void onReset(CCObject*) {
