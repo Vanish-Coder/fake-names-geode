@@ -1,9 +1,9 @@
 {
   "geode": "6.1.0",
   "gd": {
-    "win": "2.209",
-    "android": "2.209",
-    "mac": "2.209"
+    "win": "2.2091",
+    "android": "2.2091",
+    "mac": "2.2091"
   },
   "version": "2.0.0",
   "id": "vanishcoder.fakenames",
