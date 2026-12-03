@@ -1,0 +1,25 @@
+{
+  "geode": "6.1.0",
+  "gd": {
+    "win": "2.209",
+    "android": "2.209",
+    "mac": "2.209"
+  },
+  "version": "2.0.0",
+  "id": "vanishcoder.fakenames",
+  "name": "Fake Names",
+  "developer": "Vanish-Coder",
+  "description": "Override displayed level names and author names locally",
+  "repository": "https://github.com/Vanish-Coder/fake-names-geode",
+  "dependencies": {
+    "geode.node-ids": ">=v1.23.0"
+  },
+  "settings": {
+    "open-popup-keybind": {
+      "type": "keybind",
+      "name": "Open Edit Popup",
+      "default": "O",
+      "description": "Press this key to open the edit popup for the current level"
+    }
+  }
+}
