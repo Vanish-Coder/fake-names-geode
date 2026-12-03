@@ -511,6 +511,9 @@ protected:
             input = TextInput::create(INPUT_WIDTH, defaultValue);
             input->setMaxCharCount(maxLength);
             input->setPosition(ccp(centerX, startY - 16));
+            // Fix pink glitches by setting proper colors
+            input->m_textInput->setColor({255, 255, 255});
+            input->m_bgSprite->setColor({0, 0, 0});
             m_mainLayer->addChild(input);
             startY -= fieldSpacing;
         };
@@ -561,7 +564,7 @@ protected:
         saveLabel->setScale(0.5f);
         saveBtn->addChild(saveLabel);
         saveLabel->setPosition(saveBtn->getContentSize() / 2);
-        m_buttonMenu->addChildAtPosition(saveBtn, Anchor::Bottom, ccp(-50, 35));
+        m_buttonMenu->addChildAtPosition(saveBtn, Anchor::Bottom, ccp(-50, 50));
 
         auto resetBtn = CCMenuItemSpriteExtra::create(
             CCSprite::create("GJ_button_06.png"),
@@ -572,7 +575,7 @@ protected:
         resetLabel->setScale(0.5f);
         resetBtn->addChild(resetLabel);
         resetLabel->setPosition(resetBtn->getContentSize() / 2);
-        m_buttonMenu->addChildAtPosition(resetBtn, Anchor::Bottom, ccp(50, 35));
+        m_buttonMenu->addChildAtPosition(resetBtn, Anchor::Bottom, ccp(50, 50));
 
         return true;
     }
