@@ -6,14 +6,13 @@
 #include <Geode/loader/SettingV3.hpp>
 #include <Geode/ui/Popup.hpp>
 #include <Geode/ui/TextInput.hpp>
-#include <Geode/ui/ScrollLayer.hpp>
 #include <Geode/ui/Label.hpp>
 
 using namespace geode::prelude;
 
 // ---- Layout constants (easy to tweak) ----
 constexpr float POPUP_WIDTH = 340.0f;
-constexpr float POPUP_HEIGHT = 400.0f;
+constexpr float POPUP_HEIGHT = 520.0f;
 constexpr float INPUT_WIDTH = 250.0f;
 constexpr size_t MAX_NAME_LENGTH = 50;
 constexpr size_t MAX_AUTHOR_LENGTH = 30;
@@ -487,7 +486,6 @@ protected:
     TextInput* m_likesInput = nullptr;
     TextInput* m_listDownloadsInput = nullptr;
     TextInput* m_listLikesInput = nullptr;
-    ScrollLayer* m_scrollLayer = nullptr;
 
     bool init(CCNode* layer, GJGameLevel* level) {
         if (!Popup::init(POPUP_WIDTH, POPUP_HEIGHT)) return false;
@@ -500,27 +498,21 @@ protected:
 
         auto current = loadLevelOverride(m_levelID);
 
-        // Create ScrollLayer with GenericContentLayer for Geode 6.x
-        m_scrollLayer = ScrollLayer::create({ 0, 0, POPUP_WIDTH - 20, POPUP_HEIGHT - 90 }, true, true);
-        auto contentLayer = GenericContentLayer::create(POPUP_WIDTH - 40, 500.0f);
-        m_scrollLayer->m_contentLayer = contentLayer;
-        m_mainLayer->addChildAtPosition(m_scrollLayer, Anchor::Center, ccp(0, 15));
-
-        float startY = 480.0f;
-        float centerX = (POPUP_WIDTH - 40) / 2;
-        float fieldSpacing = 45.0f;
+        float startY = POPUP_HEIGHT - 60;
+        float centerX = POPUP_WIDTH / 2;
+        float fieldSpacing = 42.0f;
 
         // Helper to create a labeled input field
         auto createLabeledInput = [&](const char* labelText, TextInput*& input, const std::string& defaultValue, size_t maxLength) {
             auto label = Label::create(labelText, "goldFont.fnt");
             label->setScale(0.5f);
             label->setPosition(ccp(centerX, startY));
-            contentLayer->addChild(label);
+            m_mainLayer->addChild(label);
 
             input = TextInput::create(INPUT_WIDTH, defaultValue);
             input->setMaxCharCount(maxLength);
-            input->setPosition(ccp(centerX, startY - 20));
-            contentLayer->addChild(input);
+            input->setPosition(ccp(centerX, startY - 18));
+            m_mainLayer->addChild(input);
             startY -= fieldSpacing;
         };
 
@@ -534,10 +526,10 @@ protected:
         auto separator = CCSprite::create("geode.loader/line.png");
         if (separator) {
             separator->setScaleX(INPUT_WIDTH / separator->getContentSize().width);
-            separator->setPosition(ccp(centerX, startY + 20));
-            contentLayer->addChild(separator);
+            separator->setPosition(ccp(centerX, startY + 18));
+            m_mainLayer->addChild(separator);
         }
-        startY -= 35;
+        startY -= 32;
 
         // Downloads (main page)
         createLabeledInput("Downloads (Info)", m_downloadsInput, current.downloads, MAX_DOWNLOADS_LENGTH);
@@ -549,10 +541,10 @@ protected:
         separator = CCSprite::create("geode.loader/line.png");
         if (separator) {
             separator->setScaleX(INPUT_WIDTH / separator->getContentSize().width);
-            separator->setPosition(ccp(centerX, startY + 20));
-            contentLayer->addChild(separator);
+            separator->setPosition(ccp(centerX, startY + 18));
+            m_mainLayer->addChild(separator);
         }
-        startY -= 35;
+        startY -= 32;
 
         // Downloads (list cells)
         createLabeledInput("Downloads (List)", m_listDownloadsInput, current.listDownloads, MAX_DOWNLOADS_LENGTH);
@@ -570,7 +562,7 @@ protected:
         saveLabel->setScale(0.5f);
         saveBtn->addChild(saveLabel);
         saveLabel->setPosition(saveBtn->getContentSize() / 2);
-        m_buttonMenu->addChildAtPosition(saveBtn, Anchor::Bottom, ccp(-50, 40));
+        m_buttonMenu->addChildAtPosition(saveBtn, Anchor::Bottom, ccp(-50, 35));
 
         auto resetBtn = CCMenuItemSpriteExtra::create(
             CCSprite::create("GJ_button_06.png"),
@@ -581,7 +573,7 @@ protected:
         resetLabel->setScale(0.5f);
         resetBtn->addChild(resetLabel);
         resetLabel->setPosition(resetBtn->getContentSize() / 2);
-        m_buttonMenu->addChildAtPosition(resetBtn, Anchor::Bottom, ccp(50, 40));
+        m_buttonMenu->addChildAtPosition(resetBtn, Anchor::Bottom, ccp(50, 35));
 
         return true;
     }
