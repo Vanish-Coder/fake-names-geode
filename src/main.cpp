@@ -588,14 +588,16 @@ protected:
         return true;
     }
 
-    void scrollWheel(float y, float) override {
+    bool scrollWheel(float y, float) override {
         const float maxScroll = 250.0f;
         const float minScroll = 0.0f;
         
         m_scrollOffset -= y * 10.0f;
-        m_scrollOffset = clamp(m_scrollOffset, minScroll, maxScroll);
+        if (m_scrollOffset < minScroll) m_scrollOffset = minScroll;
+        if (m_scrollOffset > maxScroll) m_scrollOffset = maxScroll;
         
         m_contentNode->setPositionY(m_scrollOffset);
+        return true;
     }
 
     void onSave(CCObject*) {
