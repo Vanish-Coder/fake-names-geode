@@ -13,7 +13,7 @@ using namespace geode::prelude;
 
 // ---- Layout constants (easy to tweak) ----
 constexpr float POPUP_WIDTH = 350.0f;
-constexpr float POPUP_HEIGHT = 450.0f;
+constexpr float POPUP_HEIGHT = 500.0f;
 constexpr float INPUT_WIDTH = 280.0f;
 constexpr size_t MAX_NAME_LENGTH = 50;
 constexpr size_t MAX_AUTHOR_LENGTH = 30;
@@ -487,6 +487,7 @@ protected:
     TextInput* m_likesInput = nullptr;
     TextInput* m_listDownloadsInput = nullptr;
     TextInput* m_listLikesInput = nullptr;
+    ScrollLayer* m_scrollLayer = nullptr;
 
     bool init(CCNode* layer, GJGameLevel* level) {
         if (!Popup::init(POPUP_WIDTH, POPUP_HEIGHT)) return false;
@@ -499,16 +500,18 @@ protected:
 
         auto current = loadLevelOverride(m_levelID);
 
-        // Create a content layer for scrolling
+        // Create scroll layer with proper sizing
+        m_scrollLayer = ScrollLayer::create({ 0, 0, POPUP_WIDTH - 30, POPUP_HEIGHT - 100 });
         auto contentLayer = CCNode::create();
-        contentLayer->setContentSize({ POPUP_WIDTH - 40, 500.0f });
-        m_mainLayer->addChildAtPosition(contentLayer, Anchor::Center, ccp(0, 20));
+        contentLayer->setContentSize({ POPUP_WIDTH - 50, 550.0f });
+        m_scrollLayer->m_contentLayer = contentLayer;
+        m_mainLayer->addChildAtPosition(m_scrollLayer, Anchor::Center, ccp(0, 15));
 
-        float yOffset = 470.0f;
-        float xOffset = 35.0f;
-        float fieldSpacing = 55.0f;
+        float yOffset = 520.0f;
+        float xOffset = 40.0f;
+        float fieldSpacing = 50.0f;
 
-        // Helper to create a labeled input field using Geode 6.x APIs
+        // Helper to create a labeled input field
         auto createLabeledInput = [&](const char* labelText, TextInput*& input, const std::string& defaultValue, size_t maxLength) {
             auto label = Label::create(labelText, "goldFont.fnt");
             label->setScale(0.5f);
@@ -517,7 +520,7 @@ protected:
 
             input = TextInput::create(INPUT_WIDTH, defaultValue);
             input->setMaxCharCount(maxLength);
-            input->setPosition(ccp(xOffset, yOffset - 23));
+            input->setPosition(ccp(xOffset, yOffset - 22));
             contentLayer->addChild(input);
             yOffset -= fieldSpacing;
         };
@@ -528,14 +531,14 @@ protected:
         // Author name
         createLabeledInput("Author Name", m_authorInput, current.author, MAX_AUTHOR_LENGTH);
 
-        // Separator line (using simple node for now)
+        // Separator line
         auto separator = CCSprite::create("geode.loader/line.png");
         if (separator) {
             separator->setScaleX(INPUT_WIDTH / separator->getContentSize().width);
             separator->setPosition(ccp(xOffset + INPUT_WIDTH / 2, yOffset + 25));
             contentLayer->addChild(separator);
         }
-        yOffset -= 35;
+        yOffset -= 40;
 
         // Downloads (main page)
         createLabeledInput("Downloads (Info Page)", m_downloadsInput, current.downloads, MAX_DOWNLOADS_LENGTH);
@@ -550,7 +553,7 @@ protected:
             separator->setPosition(ccp(xOffset + INPUT_WIDTH / 2, yOffset + 25));
             contentLayer->addChild(separator);
         }
-        yOffset -= 35;
+        yOffset -= 40;
 
         // Downloads (list cells)
         createLabeledInput("Downloads (List Cells)", m_listDownloadsInput, current.listDownloads, MAX_DOWNLOADS_LENGTH);
