@@ -6,15 +6,14 @@
 #include <Geode/loader/SettingV3.hpp>
 #include <Geode/ui/Popup.hpp>
 #include <Geode/ui/TextInput.hpp>
-#include <Geode/ui/ScrollLayer.hpp>
 #include <Geode/ui/Label.hpp>
 
 using namespace geode::prelude;
 
 // ---- Layout constants (easy to tweak) ----
-constexpr float POPUP_WIDTH = 350.0f;
-constexpr float POPUP_HEIGHT = 500.0f;
-constexpr float INPUT_WIDTH = 280.0f;
+constexpr float POPUP_WIDTH = 380.0f;
+constexpr float POPUP_HEIGHT = 580.0f;
+constexpr float INPUT_WIDTH = 300.0f;
 constexpr size_t MAX_NAME_LENGTH = 50;
 constexpr size_t MAX_AUTHOR_LENGTH = 30;
 constexpr size_t MAX_DOWNLOADS_LENGTH = 10;
@@ -487,7 +486,6 @@ protected:
     TextInput* m_likesInput = nullptr;
     TextInput* m_listDownloadsInput = nullptr;
     TextInput* m_listLikesInput = nullptr;
-    ScrollLayer* m_scrollLayer = nullptr;
 
     bool init(CCNode* layer, GJGameLevel* level) {
         if (!Popup::init(POPUP_WIDTH, POPUP_HEIGHT)) return false;
@@ -500,15 +498,14 @@ protected:
 
         auto current = loadLevelOverride(m_levelID);
 
-        // Create scroll layer with proper sizing
-        m_scrollLayer = ScrollLayer::create({ 0, 0, POPUP_WIDTH - 30, POPUP_HEIGHT - 100 });
-        auto contentLayer = typeinfo_cast<CCContentLayer*>(m_scrollLayer->m_contentLayer);
-        contentLayer->setContentSize({ POPUP_WIDTH - 50, 550.0f });
-        m_mainLayer->addChildAtPosition(m_scrollLayer, Anchor::Center, ccp(0, 15));
+        // Create a simple content layer without scrolling
+        auto contentLayer = CCNode::create();
+        contentLayer->setContentSize({ POPUP_WIDTH - 40, POPUP_HEIGHT - 120 });
+        m_mainLayer->addChildAtPosition(contentLayer, Anchor::Center, ccp(0, 30));
 
-        float yOffset = 520.0f;
-        float xOffset = 40.0f;
-        float fieldSpacing = 50.0f;
+        float yOffset = POPUP_HEIGHT - 140;
+        float xOffset = (POPUP_WIDTH - INPUT_WIDTH) / 2;
+        float fieldSpacing = 55.0f;
 
         // Helper to create a labeled input field
         auto createLabeledInput = [&](const char* labelText, TextInput*& input, const std::string& defaultValue, size_t maxLength) {
@@ -570,7 +567,7 @@ protected:
         saveLabel->setScale(0.5f);
         saveBtn->addChild(saveLabel);
         saveLabel->setPosition(saveBtn->getContentSize() / 2);
-        m_buttonMenu->addChildAtPosition(saveBtn, Anchor::Bottom, ccp(-60, 45));
+        m_buttonMenu->addChildAtPosition(saveBtn, Anchor::Bottom, ccp(-60, 50));
 
         auto resetBtn = CCMenuItemSpriteExtra::create(
             CCSprite::create("GJ_button_06.png"),
@@ -581,7 +578,7 @@ protected:
         resetLabel->setScale(0.5f);
         resetBtn->addChild(resetLabel);
         resetLabel->setPosition(resetBtn->getContentSize() / 2);
-        m_buttonMenu->addChildAtPosition(resetBtn, Anchor::Bottom, ccp(60, 45));
+        m_buttonMenu->addChildAtPosition(resetBtn, Anchor::Bottom, ccp(60, 50));
 
         return true;
     }
