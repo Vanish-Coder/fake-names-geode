@@ -502,9 +502,8 @@ protected:
 
         // Create scroll layer with proper sizing
         m_scrollLayer = ScrollLayer::create({ 0, 0, POPUP_WIDTH - 30, POPUP_HEIGHT - 100 });
-        auto contentLayer = CCNode::create();
+        auto contentLayer = typeinfo_cast<CCContentLayer*>(m_scrollLayer->m_contentLayer);
         contentLayer->setContentSize({ POPUP_WIDTH - 50, 550.0f });
-        m_scrollLayer->m_contentLayer = contentLayer;
         m_mainLayer->addChildAtPosition(m_scrollLayer, Anchor::Center, ccp(0, 15));
 
         float yOffset = 520.0f;
