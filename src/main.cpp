@@ -511,9 +511,6 @@ protected:
             input = TextInput::create(INPUT_WIDTH, defaultValue);
             input->setMaxCharCount(maxLength);
             input->setPosition(ccp(centerX, startY - 16));
-            // Fix pink glitches by setting proper colors
-            input->m_textInput->setColor({255, 255, 255});
-            input->m_bgSprite->setColor({0, 0, 0});
             m_mainLayer->addChild(input);
             startY -= fieldSpacing;
         };
