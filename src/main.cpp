@@ -560,10 +560,9 @@ protected:
 
         // Create buttons using Geode 6.x APIs
         auto saveBtn = CCMenuItemSpriteExtra::create(
-            this,
-            menu_selector(EditNamePopup::onSave),
             CCSprite::create("GJ_button_01.png"),
-            CCSprite::create("GJ_button_02.png")
+            this,
+            menu_selector(EditNamePopup::onSave)
         );
         auto saveLabel = Label::create("Save", "bigFont.fnt");
         saveLabel->setScale(0.5f);
@@ -572,10 +571,9 @@ protected:
         m_buttonMenu->addChildAtPosition(saveBtn, Anchor::Bottom, ccp(-60, 45));
 
         auto resetBtn = CCMenuItemSpriteExtra::create(
-            this,
-            menu_selector(EditNamePopup::onReset),
             CCSprite::create("GJ_button_06.png"),
-            CCSprite::create("GJ_button_05.png")
+            this,
+            menu_selector(EditNamePopup::onReset)
         );
         auto resetLabel = Label::create("Reset", "bigFont.fnt");
         resetLabel->setScale(0.5f);
@@ -596,7 +594,7 @@ protected:
         ov.listLikes = m_listLikesInput->getString();
         saveLevelOverride(m_levelID, ov);
         applyOverrides(m_layer.data(), m_level.data(), true);
-        this->close();
+        this->onClose(nullptr);
     }
 
     void onReset(CCObject*) {
