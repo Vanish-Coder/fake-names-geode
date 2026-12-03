@@ -561,7 +561,7 @@ protected:
         saveLabel->setScale(0.5f);
         saveBtn->addChild(saveLabel);
         saveLabel->setPosition(saveBtn->getContentSize() / 2);
-        m_buttonMenu->addChildAtPosition(saveBtn, Anchor::Bottom, ccp(-50, 50));
+        m_buttonMenu->addChildAtPosition(saveBtn, Anchor::Bottom, ccp(-50, 60));
 
         auto resetBtn = CCMenuItemSpriteExtra::create(
             CCSprite::create("GJ_button_06.png"),
@@ -572,7 +572,7 @@ protected:
         resetLabel->setScale(0.5f);
         resetBtn->addChild(resetLabel);
         resetLabel->setPosition(resetBtn->getContentSize() / 2);
-        m_buttonMenu->addChildAtPosition(resetBtn, Anchor::Bottom, ccp(50, 50));
+        m_buttonMenu->addChildAtPosition(resetBtn, Anchor::Bottom, ccp(50, 60));
 
         return true;
     }
