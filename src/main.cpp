@@ -11,7 +11,7 @@ using namespace geode::prelude;
 
 // ---- Layout constants (easy to tweak) ----
 constexpr float POPUP_WIDTH = 320.0f;
-constexpr float POPUP_HEIGHT = 380.0f;
+constexpr float POPUP_HEIGHT = 420.0f;
 constexpr float INPUT_WIDTH = 230.0f;
 constexpr size_t MAX_NAME_LENGTH = 50;
 constexpr size_t MAX_AUTHOR_LENGTH = 30;
@@ -485,8 +485,6 @@ protected:
     TextInput* m_likesInput = nullptr;
     TextInput* m_listDownloadsInput = nullptr;
     TextInput* m_listLikesInput = nullptr;
-    CCNode* m_contentNode = nullptr;
-    float m_scrollOffset = 0.0f;
 
     bool init(CCNode* layer, GJGameLevel* level) {
         if (!Popup::init(POPUP_WIDTH, POPUP_HEIGHT)) return false;
@@ -499,26 +497,21 @@ protected:
 
         auto current = loadLevelOverride(m_levelID);
 
-        // Create a content node that we can scroll manually
-        m_contentNode = CCNode::create();
-        m_contentNode->setContentSize({ POPUP_WIDTH - 20, 600.0f });
-        m_mainLayer->addChildAtPosition(m_contentNode, Anchor::Center, ccp(0, 20));
-
-        float startY = 580.0f;
-        float centerX = (POPUP_WIDTH - 20) / 2;
-        float fieldSpacing = 40.0f;
+        float startY = POPUP_HEIGHT - 50;
+        float centerX = POPUP_WIDTH / 2;
+        float fieldSpacing = 38.0f;
 
         // Helper to create a labeled input field
         auto createLabeledInput = [&](const char* labelText, TextInput*& input, const std::string& defaultValue, size_t maxLength) {
             auto label = CCLabelBMFont::create(labelText, "goldFont.fnt");
             label->setScale(0.5f);
             label->setPosition(ccp(centerX, startY));
-            m_contentNode->addChild(label);
+            m_mainLayer->addChild(label);
 
             input = TextInput::create(INPUT_WIDTH, defaultValue);
             input->setMaxCharCount(maxLength);
-            input->setPosition(ccp(centerX, startY - 18));
-            m_contentNode->addChild(input);
+            input->setPosition(ccp(centerX, startY - 16));
+            m_mainLayer->addChild(input);
             startY -= fieldSpacing;
         };
 
@@ -532,10 +525,10 @@ protected:
         auto separator = CCSprite::create("geode.loader/line.png");
         if (separator) {
             separator->setScaleX(INPUT_WIDTH / separator->getContentSize().width);
-            separator->setPosition(ccp(centerX, startY + 18));
-            m_contentNode->addChild(separator);
+            separator->setPosition(ccp(centerX, startY + 16));
+            m_mainLayer->addChild(separator);
         }
-        startY -= 30;
+        startY -= 28;
 
         // Downloads (main page)
         createLabeledInput("Downloads (Info)", m_downloadsInput, current.downloads, MAX_DOWNLOADS_LENGTH);
@@ -547,10 +540,10 @@ protected:
         separator = CCSprite::create("geode.loader/line.png");
         if (separator) {
             separator->setScaleX(INPUT_WIDTH / separator->getContentSize().width);
-            separator->setPosition(ccp(centerX, startY + 18));
-            m_contentNode->addChild(separator);
+            separator->setPosition(ccp(centerX, startY + 16));
+            m_mainLayer->addChild(separator);
         }
-        startY -= 30;
+        startY -= 28;
 
         // Downloads (list cells)
         createLabeledInput("Downloads (List)", m_listDownloadsInput, current.listDownloads, MAX_DOWNLOADS_LENGTH);
@@ -581,22 +574,6 @@ protected:
         resetLabel->setPosition(resetBtn->getContentSize() / 2);
         m_buttonMenu->addChildAtPosition(resetBtn, Anchor::Bottom, ccp(50, 35));
 
-        // Enable scroll wheel
-        this->setTouchEnabled(true);
-        this->setKeypadEnabled(true);
-
-        return true;
-    }
-
-    bool scrollWheel(float y, float) override {
-        const float maxScroll = 250.0f;
-        const float minScroll = 0.0f;
-        
-        m_scrollOffset -= y * 10.0f;
-        if (m_scrollOffset < minScroll) m_scrollOffset = minScroll;
-        if (m_scrollOffset > maxScroll) m_scrollOffset = maxScroll;
-        
-        m_contentNode->setPositionY(m_scrollOffset);
         return true;
     }
 
