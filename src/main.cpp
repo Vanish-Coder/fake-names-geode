@@ -6,13 +6,14 @@
 #include <Geode/loader/SettingV3.hpp>
 #include <Geode/ui/Popup.hpp>
 #include <Geode/ui/TextInput.hpp>
+#include <Geode/ui/ScrollLayer.hpp>
 #include <Geode/ui/Label.hpp>
 
 using namespace geode::prelude;
 
 // ---- Layout constants (easy to tweak) ----
 constexpr float POPUP_WIDTH = 340.0f;
-constexpr float POPUP_HEIGHT = 480.0f;
+constexpr float POPUP_HEIGHT = 400.0f;
 constexpr float INPUT_WIDTH = 250.0f;
 constexpr size_t MAX_NAME_LENGTH = 50;
 constexpr size_t MAX_AUTHOR_LENGTH = 30;
@@ -486,6 +487,7 @@ protected:
     TextInput* m_likesInput = nullptr;
     TextInput* m_listDownloadsInput = nullptr;
     TextInput* m_listLikesInput = nullptr;
+    ScrollLayer* m_scrollLayer = nullptr;
 
     bool init(CCNode* layer, GJGameLevel* level) {
         if (!Popup::init(POPUP_WIDTH, POPUP_HEIGHT)) return false;
@@ -498,8 +500,14 @@ protected:
 
         auto current = loadLevelOverride(m_levelID);
 
-        float startY = POPUP_HEIGHT - 60;
-        float centerX = POPUP_WIDTH / 2;
+        // Create ScrollLayer with GenericContentLayer for Geode 6.x
+        m_scrollLayer = ScrollLayer::create({ 0, 0, POPUP_WIDTH - 20, POPUP_HEIGHT - 90 }, true, true);
+        auto contentLayer = GenericContentLayer::create(POPUP_WIDTH - 40, 500.0f);
+        m_scrollLayer->m_contentLayer = contentLayer;
+        m_mainLayer->addChildAtPosition(m_scrollLayer, Anchor::Center, ccp(0, 15));
+
+        float startY = 480.0f;
+        float centerX = (POPUP_WIDTH - 40) / 2;
         float fieldSpacing = 45.0f;
 
         // Helper to create a labeled input field
@@ -507,12 +515,12 @@ protected:
             auto label = Label::create(labelText, "goldFont.fnt");
             label->setScale(0.5f);
             label->setPosition(ccp(centerX, startY));
-            m_mainLayer->addChild(label);
+            contentLayer->addChild(label);
 
             input = TextInput::create(INPUT_WIDTH, defaultValue);
             input->setMaxCharCount(maxLength);
             input->setPosition(ccp(centerX, startY - 20));
-            m_mainLayer->addChild(input);
+            contentLayer->addChild(input);
             startY -= fieldSpacing;
         };
 
@@ -527,7 +535,7 @@ protected:
         if (separator) {
             separator->setScaleX(INPUT_WIDTH / separator->getContentSize().width);
             separator->setPosition(ccp(centerX, startY + 20));
-            m_mainLayer->addChild(separator);
+            contentLayer->addChild(separator);
         }
         startY -= 35;
 
@@ -542,7 +550,7 @@ protected:
         if (separator) {
             separator->setScaleX(INPUT_WIDTH / separator->getContentSize().width);
             separator->setPosition(ccp(centerX, startY + 20));
-            m_mainLayer->addChild(separator);
+            contentLayer->addChild(separator);
         }
         startY -= 35;
 
